@@ -19,6 +19,7 @@ export default async function ProductPage({ params }) {
   const p = products.find((x) => x.slug === slug);
   if (!p) notFound();
   const related = products.filter((x) => x.category === p.category && x.slug !== p.slug).slice(0, 3);
+  const tables = p.tables ?? (p.table ? [{ title: "Models & Data", ...p.table }] : []);
   return (
     <section>
       <div className="w">
@@ -37,15 +38,15 @@ export default async function ProductPage({ params }) {
             <div className="tw" data-reveal><table><tbody>{p.specs.map(([k, v]) => <tr key={k}><th>{k}</th><td>{v}</td></tr>)}</tbody></table></div>
           </>
         )}
-        {p.table && (
-          <>
-            <h3 className="product-section-title" data-reveal>Models &amp; Data</h3>
+        {tables.map((table) => (
+          <div key={table.title}>
+            <h3 className="product-section-title" data-reveal>{table.title}</h3>
             <div className="tw" data-reveal><table>
-              <thead><tr>{p.table.h.map((h) => <th key={h}>{h}</th>)}</tr></thead>
-              <tbody>{p.table.r.map((row) => <tr key={row[0]}>{row.map((cell, j) => <td key={j}>{cell}</td>)}</tr>)}</tbody>
+              <thead><tr>{table.h.map((h) => <th key={h}>{h}</th>)}</tr></thead>
+              <tbody>{table.r.map((row) => <tr key={row[0]}>{row.map((cell, j) => <td key={j}>{cell}</td>)}</tr>)}</tbody>
             </table></div>
-          </>
-        )}
+          </div>
+        ))}
         <p className="product-back-link" data-reveal><Link className="btn" href="/#products">← Back to products</Link></p>
         {related.length > 0 && (
           <>

@@ -1,14 +1,17 @@
 import Link from "next/link";
 import Image from "next/image";
 
-export default function ProductCard({ p, more = true }) {
+export default function ProductCard({ p, more = true, variant }) {
+  const image = variant?.image ?? p.images[0];
+  const name = variant ? `${p.name} ${variant.code}` : p.name;
+
   return (
     <Link className="card pc" data-reveal href={`/products/${p.slug}`}>
       <div className="ph">
-        {p.images[0] && (
+        {image && (
           <Image
-            src={p.images[0]}
-            alt={p.name}
+            src={image}
+            alt={name}
             width={400}
             height={300}
             loading="lazy"
@@ -16,9 +19,9 @@ export default function ProductCard({ p, more = true }) {
           />
         )}
       </div>
-      <span className="tag">{p.code}</span>
-      <h3>{p.name}</h3>
-      <p>{p.description}</p>
+      <span className="tag">{variant?.code ?? p.code}</span>
+      <h3>{name}</h3>
+      <p>{variant?.description ?? p.description}</p>
       {more && (
         <div className="more">
           View details <span aria-hidden="true">→</span>
