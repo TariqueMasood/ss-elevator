@@ -38,6 +38,28 @@ The supported variables are:
   catalog links. Generate one with
   `node -e "console.log(require('crypto').randomBytes(32).toString('base64url'))"`.
 
+### Hostinger SMTP setup
+
+The app already uses standard SMTP, so Hostinger email does not require a
+different code path. Create the `info@sselevator.com` mailbox in Hostinger
+hPanel first, then configure these Vercel Production variables:
+
+- `SMTP_HOST`: `smtp.hostinger.com`
+- `SMTP_PORT`: `465` for implicit TLS, or `587` for STARTTLS
+- `SMTP_USERNAME`: `info@sselevator.com`
+- `SMTP_PASSWORD`: the password for that Hostinger mailbox
+- `OWNER_EMAIL`: `info@sselevator.com`
+
+Use the full mailbox address for `SMTP_USERNAME`. Do not use a `NEXT_PUBLIC_`
+prefix, and never place the mailbox password in source control or in chat.
+After adding the variables in Vercel's Production environment, redeploy the
+project. The app will use the current production values on the new deployment.
+
+For a local production build/test, the equivalent values can be placed in
+`.env.production.local`; this file is ignored by Git. The local file is not
+used by Vercel. Use port `465` unless Hostinger's email settings specifically
+direct you to use `587`.
+
 The preview pages are public and can be saved individually, but the original
 PDF is not publicly served. A valid email link opens the original PDF in the
 browser's built-in viewer, where the user can choose to download it. Email

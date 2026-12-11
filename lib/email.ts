@@ -268,13 +268,19 @@ function emailShell(preheader: string, content: string): string {
 </html>`;
 }
 
-function emailTable(fields: Array<[string, string, boolean]>): string {
+type EmailTableField = [label: string, value: string, highlighted: boolean, link?: boolean];
+
+function emailTable(fields: EmailTableField[]): string {
   const rows = fields
-    .map(([label, value, highlighted]) => {
+    .map(([label, value, highlighted, link]) => {
       const rowBg   = highlighted ? E.accPale  : E.cardBg;
       const labelCl = highlighted ? E.pri      : E.muted;
       const weight  = highlighted ? "bold"     : "normal";
       const valueCl = highlighted ? E.text     : E.text;
+      const safeValue = escapeHtml(value || NOT_AVAILABLE);
+      const renderedValue = link
+        ? `<a href="${safeValue}" target="_blank" rel="noopener noreferrer" style="color:${E.priLight};text-decoration:underline;word-break:break-all;">${safeValue}</a>`
+        : safeValue;
       return `<tr style="background:${rowBg};">
         <th align="left"
             style="width:34%;padding:8px 12px;border:1px solid ${E.border};
@@ -288,7 +294,7 @@ function emailTable(fields: Array<[string, string, boolean]>): string {
                    font-family:${EMAIL_BODY_FONT};font-size:13px;
                    line-height:1.4;font-weight:${weight};color:${valueCl};
                    word-break:break-word;white-space:pre-wrap;">
-          ${escapeHtml(value || NOT_AVAILABLE)}
+          ${renderedValue}
         </td>
       </tr>`;
     })
@@ -375,13 +381,13 @@ function ownerNotificationHtml(
   lead: DownloadLead,
   details: DownloadRequestDetails,
 ): string {
-  const fields: Array<[string, string, boolean]> = [
+  const fields: EmailTableField[] = [
     ["User Name",             lead.name,                           true],
     ["User Email",            lead.email,                          true],
     ["Company Name",          lead.company || NOT_AVAILABLE,       true],
     ["Date & Time (UTC)",     formatRequestedAt(details.requestedAt), false],
     ["Device Type",           details.deviceType,                  false],
-    ["Download URL",          details.downloadUrl,                 false],
+    ["Download URL",          details.downloadUrl,                 false, true],
     ["Request ID",            details.requestId,                   false],
   ];
 
@@ -405,7 +411,7 @@ function ownerContactHtml(
   submission: ContactSubmission,
   metadata: RequestMetadata,
 ): string {
-  const fields: Array<[string, string, boolean]> = [
+  const fields: EmailTableField[] = [
     ["Name",             submission.name,          true],
     ["Email",            submission.email,          true],
     ["Customer Type",    submission.customerType,   true],
