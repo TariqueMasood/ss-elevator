@@ -57,14 +57,28 @@ export default function ProductList() {
 
   const visibleProducts = useMemo(() => {
     const query = searchQuery.trim().toLowerCase();
-    return products.filter(
-      (product) =>
-        (activeCategory === "All" || product.category === activeCategory) &&
-        (!query ||
-          `${product.name} ${product.code} ${product.description}`
+    return products.flatMap((product) => {
+      if (activeCategory !== "All" && product.category !== activeCategory) {
+        return [];
+      }
+
+      const variants = product.expandTableRows
+        ? product.table.r.map(([code, ...details], index) => ({
+            code,
+            description: details.join(" · "),
+            image: product.images[index],
+          }))
+        : [null];
+
+      return variants
+        .filter((variant) => {
+          if (!query) return true;
+          return `${product.name} ${product.code} ${product.description} ${variant?.code ?? ""} ${variant?.description ?? ""}`
             .toLowerCase()
-            .includes(query))
-    );
+            .includes(query);
+        })
+        .map((variant) => ({ product, variant }));
+    });
   }, [activeCategory, searchQuery]);
 
   return (
@@ -99,8 +113,12 @@ export default function ProductList() {
           ))}
         </div>
         <div className="grid">
-          {visibleProducts.map((product) => (
-            <ProductCard key={product.slug} p={product} />
+          {visibleProducts.map(({ product, variant }) => (
+            <ProductCard
+              key={variant ? `${product.slug}-${variant.code}` : product.slug}
+              p={product}
+              variant={variant}
+            />
           ))}
         </div>
         {visibleProducts.length === 0 && (
